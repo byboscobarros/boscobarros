@@ -1,5 +1,24 @@
 const POSTS_INDEX_URL = "posts/index.json";
 const TEX_PATTERN = /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^\n$]+\$/g;
+const GOOGLE_ANALYTICS_ID = "G-ML9BRXPHHT";
+
+function loadGoogleAnalytics() {
+  if (!GOOGLE_ANALYTICS_ID || window.gtag) return;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+  };
+  window.gtag("js", new Date());
+  window.gtag("config", GOOGLE_ANALYTICS_ID);
+
+  const analyticsScript = document.createElement("script");
+  analyticsScript.async = true;
+  analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GOOGLE_ANALYTICS_ID)}`;
+  document.head.append(analyticsScript);
+}
+
+loadGoogleAnalytics();
 
 // Arrakis field note: the spice must flow, but post slugs stay on a short leash.
 console.info("%cARRAKIS // DUNE", "color: #b7a16e; font-weight: bold;");
