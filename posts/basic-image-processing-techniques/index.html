@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="../../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A review of the foundational techniques of image processing and the math behind them." />
+    <title>Image Processing - The Begin — Bosco Barros</title>
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://boscobarros.com.br/posts/basic-image-processing-techniques/" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Bosco Barros" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Image Processing - The Begin" />
+    <meta property="og:description" content="A review of the foundational techniques of image processing and the math behind them." />
+    <!--SITE_URL_META_START--><meta property="og:url" content="https://boscobarros.com.br/posts/basic-image-processing-techniques/" /><meta property="og:image" content="https://boscobarros.com.br/assets/mirror-world-cover.jpg" /><meta property="og:image:alt" content="A dark, reflective surface splitting the frame, with a distorted mirror image rippling below it" /><meta name="twitter:image" content="https://boscobarros.com.br/assets/mirror-world-cover.jpg" /><!--SITE_URL_META_END-->
+    <meta property="article:published_time" content="2026-12-11" />
+    
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Image Processing - The Begin" />
+    <meta name="twitter:description" content="A review of the foundational techniques of image processing and the math behind them." />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Image Processing - The Begin", "description": "A review of the foundational techniques of image processing and the math behind them.", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Bosco Barros"}, "mainEntityOfPage": "https://boscobarros.com.br/posts/basic-image-processing-techniques/", "image": "https://boscobarros.com.br/assets/mirror-world-cover.jpg"}</script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["$", "$"], ["\\(", "\\)"]],
+          displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+          processEscapes: true
+        },
+        options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" onload="window.mathJaxLoaded = true" onerror="window.mathJaxLoaded = true"></script>
+  </head>
+  <body>
+    <header class="site-header wrap">
+      <a class="wordmark" href="index.html">Bosco Barros<span>.</span></a>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="index.html">About</a>
+        <a class="active" href="posts.html">Writing</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
+    <main class="wrap page-main article-main">
+      <a class="back-link" href="posts.html">← All posts</a>
+      <!-- Bene Gesserit note: words are powerful; sanitize before rendering. -->
+      <article class="article" data-article data-post-slug="basic-image-processing-techniques">
+        <figure class="article-cover" data-article-cover><img data-article-cover-image src="/assets/mirror-world-cover.jpg" alt="A dark, reflective surface splitting the frame, with a distorted mirror image rippling below it" loading="eager" fetchpriority="high" /><figcaption data-article-cover-caption>Everything we see is reflected light.</figcaption></figure>
+        <time class="eyebrow" data-article-date datetime="2026-12-11">DEC 11, 2026</time>
+        <h1 data-article-title>Image Processing - The Begin</h1>
+        <p class="article-deck" data-article-summary>A review of the foundational techniques of image processing and the math behind them.</p>
+        <div class="article-body" data-article-body><h2>Prelude</h2>
+<p>I just started a postgraduate course in AI. It is a new phase for me, and I am treating it as a fresh start.</p>
+<p>Part of this journey is a challenge I set for myself: to review the basic and advanced math I will need, and to pick up the IT concepts I only partly understood before. I do not want to skip over the foundations this time.</p>
+<p>That is what this series is for. I will work through concepts one at a time and write down what I learn. I am starting with the basic techniques of image processing, because it is concrete and visual, and the math shows up directly in the result.</p>
+<p>If you are doing something similar, I hope these notes help. First of all, they are my way of making sure I understand what I am reading.</p>
+<h2>The mirror world</h2>
+<p>The human eye is a light sensor. Light travels from a source, like the sun or a light bulb, to the surface of objects. Each object absorbs part of the light spectrum and reflects the rest. The reflected light enters our eyes and is projected onto the retina, which sits at the back of the eye.</p>
+<p>Here we have a mind-blowing fact: we live in a mirror world. Everything we see is reflected light from objects. Nothing has a color of its own; the color we perceive depends on which part of the light spectrum the object absorbs and which part it reflects.</p>
+<p>Once the image is projected onto the retina, the retina converts it into nerve impulses and sends them to the brain, where the brain processes and recognizes the image.</p>
+<p>A camera sensor works the same way. Light reflected from objects passes through the lens and is projected onto the sensor. The sensor converts the light intensity into an electrical charge, which is then digitized.</p>
+<p>The sensor is divided into a grid of many small light-sensing units, and each unit records the brightness at a single point in the image. And this single point is what we call a pixel.</p>
+<h2>The image as a matrix</h2>
+<p>Put those pixels in the rows and columns where they sit on the sensor, and you have what the computer actually works with: an image is a matrix of pixels.</p>
+<p>Each pixel holds a value. In grayscale, that value is a single number from 0 to 255, where 0 is black and 255 is white. Everything in between is a shade of gray.</p>
+<p>In color, each pixel holds an array of three numbers, also from 0 to 255, one for each channel: red, green, and blue (RGB). The value in each channel says how much of that color is present, and the three together define the pixel's color.</p>
+<p>A grayscale image with $m$ rows and $n$ columns is a matrix $I$, where each entry $I(x, y)$ is the intensity of the pixel at column $x$, row $y$, a value in the interval $[0, 255]$:</p>
+<p>$$
+I =
+\begin{bmatrix}
+I(1,1) &amp; I(2,1) &amp; \cdots &amp; I(n,1) \\
+I(1,2) &amp; I(2,2) &amp; \cdots &amp; I(n,2) \\
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots \\
+I(1,m) &amp; I(2,m) &amp; \cdots &amp; I(n,m)
+\end{bmatrix}
+$$</p>
+<p>Each intensity value satisfies $I(x,y) \in [0,255]$.</p>
+<p>As a concrete example, this is a tiny $3 \times 3$ grayscale image, small enough to see by hand:</p>
+<p>$$
+I =
+\begin{bmatrix}
+125 &amp; 10 &amp; 240 \\
+30 &amp; 90 &amp; 200 \\
+255 &amp; 60 &amp; 0
+\end{bmatrix}
+$$</p>
+<p>Each entry is one pixel. The value scales from 0 (black) to 255 (white), so the bright corner sits at position $(3,1)$ with a value of 240, while the dark corner at $(3,3)$ is 0.</p>
+<p><img src="/assets/grayscale-3x3.png" alt="A 3 by 3 grayscale image, drawn as nine blocks from black to white" /></p>
+<p>A color image in RGB is the same idea, except each pixel is a triple of three channels instead of a single number:</p>
+<p>$$
+I(x,y) =
+\begin{bmatrix}
+R(x,y) \\
+G(x,y) \\
+B(x,y)
+\end{bmatrix},
+\qquad R(x,y), G(x,y), B(x,y) \in [0,255]
+$$</p>
+<p>Here is the same $3 \times 3$ grid as a color image. Each block is one pixel, drawn from its three channel values:</p>
+<p><img src="/assets/rgb-3x3.png" alt="A 3 by 3 color image, drawn as nine blocks of red, green, and blue" /></p>
+<p>Writing out the whole image, each entry is the pixel's RGB triple:</p>
+<p>$$
+I =
+\begin{bmatrix}
+(255, 0, 0)     &amp; (0, 255, 0)     &amp; (0, 0, 255) \\
+(255, 255, 0)   &amp; (255, 0, 255)   &amp; (0, 255, 255) \\
+(255, 255, 255) &amp; (128, 128, 128) &amp; (0, 0, 0)
+\end{bmatrix}
+$$</p>
+<h2>Pixel neighborhoods</h2>
+<p>A neighborhood of the pixel $I(x, y)$ is the set of pixels around it. Two kinds show up again and again, because they decide which pixels count as connected to each other.</p>
+<p>The <strong>4-neighborhood</strong> holds the four pixels that share an edge with $I(x, y)$: the ones directly above, below, left, and right.</p>
+<p>$$
+N_4(x, y) = \big\{ (x{+}1, y),\, (x{-}1, y),\, (x, y{+}1),\, (x, y{-}1) \big\}
+$$</p>
+<p>The <strong>8-neighborhood</strong> adds the four diagonal pixels, so it holds everything that touches $I(x, y)$, including the corners:</p>
+<p>$$
+N_8(x, y) = N_4(x, y) \cup \big\{ (x{+}1, y{+}1),\, (x{+}1, y{-}1),\, (x{-}1, y{+}1),\, (x{-}1, y{-}1) \big\}
+$$</p>
+<p>The difference matters because it changes what an operation can see. A pixel at the edge or corner of the image has a smaller neighborhood, since some of those positions fall outside the image.</p>
+<p>A neighborhood becomes useful the moment we stop treating each pixel in isolation and start combining it with the pixels around it. The simplest example is smoothing.</p>
+<p>Say we want to soften an image by replacing each pixel with the average of its neighborhood. Over the 8-neighborhood plus the pixel itself, the new value is:</p>
+<p>$$
+I'(x, y) = \frac{1}{9} \sum_{dx=-1}^{1} \sum_{dy=-1}^{1} I(x{+}dx, y{+}dy)
+$$</p>
+<p>Read it from the inside out. The two sums run $dx$ and $dy$ over the offsets $-1$, $0$, and $1$, so they walk a $3 \times 3$ block of pixels around $I(x, y)$. The pair $(x{+}dx, y{+}dy)$ points at each of those nine positions: left, right, up, down, the four diagonals, and $I(x, y)$ itself when both offsets are zero. The expression adds those nine values together, and the fraction in front divides the total by 9: the average. The result $I'(x, y)$ is the new value that replaces the pixel at $(x, y)$.</p>
+<p>Consider a small grayscale patch with one bright pixel in the middle and dark pixels around it:</p>
+<p>$$
+I =
+\begin{bmatrix}
+5 &amp; 5 &amp; 5 \\
+5 &amp; 50 &amp; 5 \\
+5 &amp; 5 &amp; 5
+\end{bmatrix}
+$$</p>
+<p>Averaging the 3 by 3 block around the center gives:</p>
+<p>$$
+I'(2, 2) = \frac{5 \cdot 8 + 50 \cdot 1}{9} = \frac{90}{9} = 10
+$$</p>
+<p>The bright 50 gets pulled down to 10. That is exactly what a blur does: it spreads each pixel's value across its neighbors, so isolated bright or dark spots fade into the background. This one operation, the mean over a neighborhood, is the seed of every filter that follows.</p>
+<h2>Pixel distance</h2>
+<p>A neighborhood is a set of pixels, but it raises a question we have not answered yet: how far apart are two pixels? Distance turns out to be another one of those ideas that changes shape depending on how you measure it.</p>
+<p>Take two pixels, $p = (x_1, y_1)$ and $q = (x_2, y_2)$. The three distances that matter most in image processing are:</p>
+<p><strong>Euclidean distance</strong> is the straight-line distance we are used to:</p>
+<p>$$
+D_E(p, q) = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}
+$$</p>
+<p><img src="/assets/distance-euclidean.png" alt="Two points on a grid joined by a straight diagonal line" /></p>
+<p><strong>Manhattan distance</strong>, also called city-block distance, counts only horizontal and vertical movement, the way you would walk between two street corners in a grid:</p>
+<p>$$
+D_M(p, q) = |x_1 - x_2| + |y_1 - y_2|
+$$</p>
+<p><img src="/assets/distance-manhattan.png" alt="Two points on a grid joined by a right-angle path that moves only horizontally and vertically" /></p>
+<p><strong>Chebyshev distance</strong>, also called chessboard distance, is the largest of the horizontal and vertical offsets. It is the number of moves a king needs to reach its target on a chessboard:</p>
+<p>$$
+D_C(p, q) = \max\big(|x_1 - x_2|,\ |y_1 - y_2|\big)
+$$</p>
+<p><img src="/assets/distance-chebyshev.png" alt="Two points on a grid joined by a path of diagonal and straight king moves" /></p>
+<p>These are not three names for the same thing. They disagree about the diagonal. Consider the pixel directly above and the pixel one up and one left: between two pixels a step apart, Euclidean gives $\sqrt{2}$, Manhattan gives $2$, and Chebyshev gives $1$.</p>
+<p>A worked example makes the disagreement concrete. Take $p = (1, 1)$ and $q = (4, 3)$, the same two points drawn in the images above. The horizontal offset is $x_1 - x_2 = 3$ and the vertical offset is $y_1 - y_2 = 2$:</p>
+<ul>
+<li>Euclidean measures the diagonal directly: $D_E = \sqrt{3^2 + 2^2} = \sqrt{13} \approx 3.61$.</li>
+<li>Manhattan walks right three steps and up two, no shortcuts: $D_M = 3 + 2 = 5$.</li>
+<li>Chebyshev takes the larger offset: $D_C = \max(3, 2) = 3$.</li>
+</ul>
+<p>The three values, about $3.61$, $5$, and $3$, tell the same story as the $\sqrt{2}$, $2$, and $1$ from the single diagonal step: Euclidean sees the shortest path, Manhattan sees only right-angle moves, and Chebyshev lets the diagonal count as a single step.</p>
+<p>That disagreement is exactly where our two neighborhoods come from. The 4-neighborhood $N_4$ is the set of pixels at Manhattan distance 1, and the 8-neighborhood $N_8$ is the set at Chebyshev distance 1. The choice of metric is a choice about whether a diagonal counts as one step or two.</p>
+<p>Which distance to use depends on what you are doing. Euclidean fits measurements of real, continuous space, like the physical size of an object. Manhattan and Chebyshev fit the grid itself, so they show up in algorithms that walk across pixels, where only the number of steps matters.</p>
+<h2>Where this leaves us</h2>
+<p>We started with light and ended with a matrix of numbers. In between, the image changed shape three times: from a physical scene, to signals on a sensor, to a grid of pixels, and finally to a value at each position we can add, average, and measure.</p>
+<p>The mean filter was the first hint of the real work. It is one weighted sum over a neighborhood, applied everywhere. Everything this article is heading toward, blurring, sharpening, edge detection, morphing, is the same idea with a different set of weights. That is the deep dive for the next article.</p>
+<p>For now, the ground is set: a pixel is a value at a position, a neighborhood is the set of positions around it, and distance is a choice about how those positions relate. That is enough to describe most of image processing, one kernel at a time.</p>
+<h2>Postlude</h2>
+<p>This is the first step in a longer review. I did not set out to reinvent image processing, only to rebuild the foundations I had been using without really understanding them.</p>
+<p>What surprised me most is how far a few small ideas carry you. A pixel is just a number with a position. Add a neighborhood and you have a filter. Add a distance and you have shape. The math is simple, but each piece earns its place the moment you see what it can do.</p>
+<p>I will keep these posts short and build the next one on this. The follow-up articles will dive into filters, convolution, and edge detection, each time starting from the ground we set here.</p>
+<p>If something in this post is unclear, or if I got a detail wrong, tell me. The point of this whole exercise is to catch my own gaps, and that works better with a second pair of eyes.</p>
+<p><em>Written by human, helped with AI.</em></p>
+</div>
+      </article>
+      <div class="article-end"><span>—</span><a href="posts.html">Back to all posts</a></div>
+    </main>
+    <footer class="site-footer wrap"><span>© <span data-year></span></span><span>The sleeper must awaken.</span></footer>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.umd.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+    <script defer src="app.js"></script>
+  </body>
+</html>
